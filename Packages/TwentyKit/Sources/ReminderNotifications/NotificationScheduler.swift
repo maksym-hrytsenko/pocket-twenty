@@ -23,10 +23,12 @@ public enum NotificationIDs {
 }
 
 /// Reminder identity decoded from a delivered notification.
-public struct NotificationPayload: Hashable, Sendable {
+public struct NotificationPayload: Hashable, Sendable, Identifiable {
     public var kind: ReminderKind
     public var scheduledAt: Date
     public var requestIdentifier: String
+
+    public var id: String { requestIdentifier }
 }
 
 /// Adapter over `UNUserNotificationCenter`: registers categories and mirrors a plan into pending requests.
