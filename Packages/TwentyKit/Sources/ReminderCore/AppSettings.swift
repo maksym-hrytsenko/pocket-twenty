@@ -79,12 +79,8 @@ public struct ReconnectReminderSettings: Codable, Hashable, Sendable {
 public struct AppSettings: Codable, Hashable, Sendable {
     public var eyeBreak = EyeBreakSettings()
     public var walkBreak = WalkBreakSettings()
-    /// Days and hours when break reminders may fire.
-    public var activeHours = WeeklySchedule(weekdays: Weekday.workdays, start: TimeOfDay(hour: 9), end: TimeOfDay(hour: 18))
     public var activation = ActivationReminderSettings()
     public var reconnect = ReconnectReminderSettings()
-    /// When true, a started session stops automatically at the end of the current active window.
-    public var autoPauseAfterActiveHours = true
 
     public static let `default` = AppSettings()
 
@@ -95,10 +91,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
         let d = AppSettings()
         eyeBreak = try c.decodeIfPresent(EyeBreakSettings.self, forKey: .eyeBreak) ?? d.eyeBreak
         walkBreak = try c.decodeIfPresent(WalkBreakSettings.self, forKey: .walkBreak) ?? d.walkBreak
-        activeHours = try c.decodeIfPresent(WeeklySchedule.self, forKey: .activeHours) ?? d.activeHours
         activation = try c.decodeIfPresent(ActivationReminderSettings.self, forKey: .activation) ?? d.activation
         reconnect = try c.decodeIfPresent(ReconnectReminderSettings.self, forKey: .reconnect) ?? d.reconnect
-        autoPauseAfterActiveHours = try c.decodeIfPresent(Bool.self, forKey: .autoPauseAfterActiveHours) ?? d.autoPauseAfterActiveHours
     }
 }
 

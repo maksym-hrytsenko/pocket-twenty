@@ -20,16 +20,15 @@ struct HomeView: View {
     }
 
     private func content(now: Date) -> some View {
-        let status = model.status(at: now)
-        return VStack(spacing: 20) {
-            StatusPill(status: status)
+        VStack(spacing: 20) {
+            StatusPill(session: model.session)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            ringSection(status: status, now: now)
+            ringSection(now: now)
                 .frame(width: 260, height: 260)
                 .padding(.vertical, 8)
 
-            sessionButton(isOn: status != .paused)
+            sessionButton(isOn: model.isRunning)
 
             HStack(spacing: 12) {
                 nextWalkCard(now: now)
@@ -49,19 +48,13 @@ struct HomeView: View {
     // MARK: Ring
 
     @ViewBuilder
-    private func ringSection(status: SessionStatus, now: Date) -> some View {
-        switch status {
-        case .paused:
+    private func ringSection(now: Date) -> some View {
+        if !model.isRunning {
             ringPlaceholder(symbol: "pause.fill", title: Strings.Home.statusPaused, subtitle: Strings.Home.pausedHint)
-        case .waiting(let nextStart):
-            ringPlaceholder(symbol: "moon.stars.fill", title: Strings.Home.statusWaiting,
-                            subtitle: Strings.Home.startsAt(Format.smart(nextStart, now: now, calendar: model.calendar)))
-        case .active:
-            if let next = model.nextReminder(of: [.eyeBreak, .walkBreak], after: now) {
-                countdownRing(next: next, now: now)
-            } else {
-                ringPlaceholder(symbol: "bell.slash", title: Strings.Home.statusActive, subtitle: Strings.Home.noBreaksHint)
-            }
+        } else if let next = model.nextReminder(of: [.eyeBreak, .walkBreak], after: now) {
+            countdownRing(next: next, now: now)
+        } else {
+            ringPlaceholder(symbol: "bell.slash", title: Strings.Home.statusActive, subtitle: Strings.Home.noBreaksHint)
         }
     }
 
@@ -215,7 +208,7 @@ struct HomeView: View {
 }
 
 private struct StatusPill: View {
-    let status: SessionStatus
+    let session: Session?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -237,23 +230,14 @@ private struct StatusPill: View {
     }
 
     private var title: String {
-        switch status {
-        case .paused: return Strings.Home.statusPaused
-        case .active: return Strings.Home.statusActive
-        case .waiting: return Strings.Home.statusWaiting
-        }
+        session == nil ? Strings.Home.statusPaused : Strings.Home.statusActive
     }
 
     private var detail: String? {
-        if case .active(let until?) = status { return Strings.Home.activeUntil(Format.time(until)) }
-        return nil
+        session.map { Strings.Home.activeSince(Format.smart($0.startedAt)) }
     }
 
     private var color: Color {
-        switch status {
-        case .paused: return Theme.muted
-        case .active: return Theme.eye
-        case .waiting: return Theme.walk
-        }
+        session == nil ? Theme.muted : Theme.eye
     }
 }

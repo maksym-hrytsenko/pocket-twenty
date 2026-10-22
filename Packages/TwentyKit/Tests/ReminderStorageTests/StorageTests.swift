@@ -13,7 +13,7 @@ final class StorageTests: XCTestCase {
         store.saveSettings(settings)
         XCTAssertEqual(store.loadSettings().eyeBreak.intervalMinutes, 30)
 
-        let session = Session(startedAt: Date(timeIntervalSince1970: 1_000), endsAt: nil)
+        let session = Session(startedAt: Date(timeIntervalSince1970: 1_000))
         store.saveSession(session)
         XCTAssertEqual(store.loadSession(), session)
         store.saveSession(nil)

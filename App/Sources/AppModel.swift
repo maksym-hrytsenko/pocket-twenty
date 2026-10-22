@@ -4,14 +4,6 @@ import ReminderNotifications
 import ReminderStorage
 import UserNotifications
 
-/// What the home screen shows about the current session.
-enum SessionStatus: Equatable {
-    case paused
-    case active(until: Date?)
-    /// Session is on, but the current moment is outside active hours.
-    case waiting(nextStart: Date)
-}
-
 /// Single source of truth for the UI. Coordinates storage, planning and notifications;
 /// contains no scheduling rules itself (those live in `ReminderCore`).
 @MainActor
@@ -74,9 +66,6 @@ final class AppModel: ObservableObject {
         let now = Date()
         authorizationStatus = await notifications.authorizationStatus()
         await collectUnansweredBreaks(now: now)
-        if let endsAt = session?.endsAt, endsAt <= now {
-            setSession(nil)
-        }
         signing = signingProvider.current(settings: settings.reconnect, now: now)
         plan = planner.plan(settings: settings, session: session, signing: signing, now: now)
         await notifications.apply(plan, settings: settings)
@@ -93,19 +82,10 @@ final class AppModel: ObservableObject {
 
     // MARK: - Session
 
-    func status(at now: Date) -> SessionStatus {
-        guard let session, session.isActive(at: now) else { return .paused }
-        if let window = settings.activeHours.window(containing: now, calendar: calendar) {
-            return .active(until: session.endsAt ?? window.end)
-        }
-        if let next = settings.activeHours.currentOrNextWindow(from: now, calendar: calendar) {
-            return .waiting(nextStart: next.start)
-        }
-        return .active(until: session.endsAt)
-    }
+    var isRunning: Bool { session != nil }
 
     func start() {
-        setSession(Session.start(at: Date(), settings: settings, calendar: calendar))
+        setSession(Session(startedAt: Date()))
         Task { await refresh() }
     }
 

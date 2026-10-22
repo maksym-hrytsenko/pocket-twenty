@@ -9,11 +9,9 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                sessionSection
-                activeHoursSection
+                activationSection
                 eyeSection
                 walkSection
-                activationSection
                 reconnectSection
                 notificationsSection
                 aboutSection
@@ -29,28 +27,6 @@ struct SettingsView: View {
     }
 
     // MARK: Sections
-
-    private var sessionSection: some View {
-        Section {
-            Toggle(Strings.Settings.autoPause, isOn: $model.settings.autoPauseAfterActiveHours)
-        } header: {
-            Text(Strings.Settings.sessionSection)
-        } footer: {
-            Text(Strings.Settings.autoPauseFooter)
-        }
-    }
-
-    private var activeHoursSection: some View {
-        Section {
-            WeekdayPicker(selection: $model.settings.activeHours.weekdays, allowsEmpty: false)
-            DatePicker(Strings.Settings.from, selection: timeBinding(activeHoursStart), displayedComponents: .hourAndMinute)
-            DatePicker(Strings.Settings.to, selection: timeBinding(activeHoursEnd), displayedComponents: .hourAndMinute)
-        } header: {
-            Text(Strings.Settings.activeHoursSection)
-        } footer: {
-            Text(Strings.Settings.activeHoursFooter)
-        }
-    }
 
     private var eyeSection: some View {
         Section(Strings.Settings.eyeSection) {
@@ -82,7 +58,7 @@ struct SettingsView: View {
         Section {
             Toggle(Strings.Settings.enabled, isOn: $model.settings.activation.isEnabled)
             if model.settings.activation.isEnabled {
-                WeekdayPicker(selection: $model.settings.activation.weekdays, allowsEmpty: true)
+                WeekdayPicker(selection: $model.settings.activation.weekdays)
                 DatePicker(Strings.Settings.time, selection: timeBinding($model.settings.activation.time), displayedComponents: .hourAndMinute)
             }
         } header: {
@@ -164,29 +140,6 @@ struct SettingsView: View {
         return "\(version) (\(build))"
     }
 
-    /// Keeps the active window at least 15 minutes long when the start moves past the end.
-    private var activeHoursStart: Binding<TimeOfDay> {
-        Binding {
-            model.settings.activeHours.start
-        } set: { newValue in
-            model.settings.activeHours.start = newValue
-            if model.settings.activeHours.end <= newValue {
-                model.settings.activeHours.end = TimeOfDay(minutesSinceMidnightClamped: newValue.minutesSinceMidnight + 60)
-            }
-        }
-    }
-
-    private var activeHoursEnd: Binding<TimeOfDay> {
-        Binding {
-            model.settings.activeHours.end
-        } set: { newValue in
-            let minimum = model.settings.activeHours.start.minutesSinceMidnight + 15
-            model.settings.activeHours.end = newValue.minutesSinceMidnight >= minimum
-                ? newValue
-                : TimeOfDay(minutesSinceMidnightClamped: minimum)
-        }
-    }
-
     private func timeBinding(_ time: Binding<TimeOfDay>) -> Binding<Date> {
         let calendar = model.calendar
         return Binding {
@@ -194,13 +147,6 @@ struct SettingsView: View {
         } set: { date in
             time.wrappedValue = TimeOfDay(date: date, calendar: calendar)
         }
-    }
-}
-
-private extension TimeOfDay {
-    init(minutesSinceMidnightClamped minutes: Int) {
-        let clamped = min(max(minutes, 0), 23 * 60 + 59)
-        self.init(hour: clamped / 60, minute: clamped % 60)
     }
 }
 
@@ -230,7 +176,6 @@ private struct ValueStepper: View {
 /// Row of round weekday toggles, Monday first.
 struct WeekdayPicker: View {
     @Binding var selection: Set<Weekday>
-    var allowsEmpty: Bool
 
     var body: some View {
         HStack(spacing: 6) {
@@ -238,7 +183,6 @@ struct WeekdayPicker: View {
                 let isOn = selection.contains(day)
                 Button {
                     if isOn {
-                        guard allowsEmpty || selection.count > 1 else { return }
                         selection.remove(day)
                     } else {
                         selection.insert(day)

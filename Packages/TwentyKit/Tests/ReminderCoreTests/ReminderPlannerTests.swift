@@ -21,67 +21,51 @@ final class ReminderPlannerTests: XCTestCase {
 
     func testEyeBreaksEveryTwentyMinutesFromSessionStart() {
         let now = date(2026, 10, 19, 10, 5)
-        let session = Session.start(at: now, settings: settings(), calendar: testCalendar)
-        let plan = planner.plan(settings: settings { $0.walkBreak.isEnabled = false }, session: session, signing: nil, now: now)
+        let plan = planner.plan(settings: settings { $0.walkBreak.isEnabled = false }, session: Session(startedAt: now), signing: nil, now: now)
 
+        XCTAssertTrue(plan.prefix(3).allSatisfy { $0.kind == .eyeBreak })
+        XCTAssertEqual(plan.prefix(3).map(\.fireDate), [date(2026, 10, 19, 10, 25), date(2026, 10, 19, 10, 45), date(2026, 10, 19, 11, 5)])
+    }
+
+    func testBreaksIgnoreTimeOfDayAndWeekday() {
+        let now = date(2026, 10, 24, 22, 30) // Saturday evening
+        let plan = planner.plan(settings: settings(), session: Session(startedAt: now), signing: nil, now: now)
+        XCTAssertEqual(plan.first?.fireDate, date(2026, 10, 24, 22, 50))
         XCTAssertEqual(plan.first?.kind, .eyeBreak)
-        XCTAssertEqual(plan.first?.fireDate, date(2026, 10, 19, 10, 25))
-        XCTAssertEqual(plan.last?.fireDate, date(2026, 10, 19, 17, 45))
-        XCTAssertEqual(plan.count, 23)
     }
 
     func testWalkReplacesCoincidingEyeBreak() {
         let now = date(2026, 10, 19, 9)
-        let session = Session.start(at: now, settings: settings(), calendar: testCalendar)
-        let plan = planner.plan(settings: settings(), session: session, signing: nil, now: now)
+        let plan = planner.plan(settings: settings(), session: Session(startedAt: now), signing: nil, now: now)
+        let firstSixHours = plan.filter { $0.fireDate <= date(2026, 10, 19, 15) }
 
-        let at11 = plan.filter { $0.fireDate == date(2026, 10, 19, 11) }
-        XCTAssertEqual(at11.map(\.kind), [.walkBreak])
-        XCTAssertEqual(plan.filter { $0.kind == .walkBreak }.count, 4) // 11, 13, 15, 17
-        XCTAssertEqual(plan.filter { $0.kind == .eyeBreak }.count, 26 - 4)
-    }
-
-    func testSessionStartedBeforeWindowAnchorsAtWindowStart() {
-        let now = date(2026, 10, 19, 8, 30)
-        let session = Session.start(at: now, settings: settings(), calendar: testCalendar)
-        let plan = planner.plan(settings: settings(), session: session, signing: nil, now: now)
-        XCTAssertEqual(plan.first?.fireDate, date(2026, 10, 19, 9, 20))
-    }
-
-    func testAutoPauseStopsAtWindowEnd() {
-        let now = date(2026, 10, 19, 17)
-        let session = Session.start(at: now, settings: settings(), calendar: testCalendar)
-        XCTAssertEqual(session.endsAt, date(2026, 10, 19, 18))
-        let plan = planner.plan(settings: settings(), session: session, signing: nil, now: now)
-        XCTAssertTrue(plan.allSatisfy { $0.fireDate < date(2026, 10, 19, 18) })
-    }
-
-    func testContinuousSessionOverflowAddsResumeReminder() {
-        let s = settings { $0.autoPauseAfterActiveHours = false }
-        let now = date(2026, 10, 19, 9)
-        let session = Session.start(at: now, settings: s, calendar: testCalendar)
-        XCTAssertNil(session.endsAt)
-
-        let plan = planner.plan(settings: s, session: session, signing: nil, now: now)
-        XCTAssertEqual(plan.count, planner.budget)
-        XCTAssertEqual(plan.last?.kind, .resumeNeeded)
-        XCTAssertEqual(plan.filter { $0.kind == .resumeNeeded }.count, 1)
+        XCTAssertEqual(firstSixHours.filter { $0.fireDate == date(2026, 10, 19, 11) }.map(\.kind), [.walkBreak])
+        XCTAssertEqual(firstSixHours.filter { $0.kind == .walkBreak }.count, 3) // 11, 13, 15
+        XCTAssertEqual(firstSixHours.filter { $0.kind == .eyeBreak }.count, 18 - 3)
     }
 
     func testBreaksOnlyAfterNow() {
         let start = date(2026, 10, 19, 9)
         let now = date(2026, 10, 19, 9, 40)
-        let session = Session.start(at: start, settings: settings(), calendar: testCalendar)
-        let plan = planner.plan(settings: settings { $0.walkBreak.isEnabled = false }, session: session, signing: nil, now: now)
+        let plan = planner.plan(settings: settings { $0.walkBreak.isEnabled = false }, session: Session(startedAt: start), signing: nil, now: now)
         XCTAssertEqual(plan.first?.fireDate, date(2026, 10, 19, 10))
     }
 
-    func testOutsideActiveHoursSessionWaitsForNextWindow() {
-        let now = date(2026, 10, 24, 12) // Saturday
-        let session = Session.start(at: now, settings: settings(), calendar: testCalendar)
-        XCTAssertEqual(session.endsAt, date(2026, 10, 26, 18))
-        let plan = planner.plan(settings: settings(), session: session, signing: nil, now: now)
-        XCTAssertEqual(plan.first?.fireDate, date(2026, 10, 26, 9, 20))
+    func testOverflowAddsResumeReminder() {
+        let now = date(2026, 10, 19, 9)
+        let plan = planner.plan(settings: settings(), session: Session(startedAt: now), signing: nil, now: now)
+        XCTAssertEqual(plan.count, planner.budget)
+        XCTAssertEqual(plan.last?.kind, .resumeNeeded)
+        XCTAssertEqual(plan.filter { $0.kind == .resumeNeeded }.count, 1)
+    }
+
+    func testNoBreaksWhenBothDisabled() {
+        let s = settings {
+            $0.eyeBreak.isEnabled = false
+            $0.walkBreak.isEnabled = false
+        }
+        let now = date(2026, 10, 19, 9)
+        XCTAssertTrue(planner.plan(settings: s, session: Session(startedAt: now), signing: nil, now: now).isEmpty)
     }
 
     // MARK: Activation
@@ -98,10 +82,8 @@ final class ReminderPlannerTests: XCTestCase {
     func testActivationSkippedWhileSessionActive() {
         let s = settings { $0.activation.isEnabled = true }
         let now = date(2026, 10, 19, 8)
-        let session = Session.start(at: now, settings: s, calendar: testCalendar)
-        let plan = planner.plan(settings: s, session: session, signing: nil, now: now)
-        let activations = plan.filter { $0.kind == .activation }
-        XCTAssertEqual(activations.first?.fireDate, date(2026, 10, 20, 9))
+        let plan = planner.plan(settings: s, session: Session(startedAt: now), signing: nil, now: now)
+        XCTAssertTrue(plan.allSatisfy { $0.kind != .activation })
     }
 
     // MARK: Reconnect
@@ -121,7 +103,7 @@ final class ReminderPlannerTests: XCTestCase {
     }
 
     func testPlanNeverExceedsBudget() {
-        var s = settings { $0.autoPauseAfterActiveHours = false }
+        var s = settings()
         s.activation.isEnabled = true
         s.activation.weekdays = Set(Weekday.allCases)
         s.reconnect.isEnabled = true
@@ -129,7 +111,7 @@ final class ReminderPlannerTests: XCTestCase {
         let now = date(2026, 10, 19, 9)
         let plan = planner.plan(
             settings: s,
-            session: Session.start(at: now, settings: s, calendar: testCalendar),
+            session: Session(startedAt: now),
             signing: SigningInfo(expiresAt: date(2026, 10, 26), source: .estimated),
             now: now
         )

@@ -14,7 +14,6 @@ enum Strings {
         static let title = "20·20·20"
         static let statusActive = "Активно"
         static let statusPaused = "На паузі"
-        static let statusWaiting = "Очікує робочого часу"
         static let start = "Почати"
         static let pause = "Пауза"
         static let untilEyeBreak = "до перерви для очей"
@@ -32,8 +31,7 @@ enum Strings {
         static let estimated = "орієнтовно"
         static let reconnectSoon = "Підключи iPhone до MacBook і перевстанови застосунок з Xcode."
 
-        static func activeUntil(_ time: String) -> String { "до \(time)" }
-        static func startsAt(_ dayTime: String) -> String { "Старт: \(dayTime)" }
+        static func activeSince(_ time: String) -> String { "з \(time)" }
         static func daysLeft(_ days: Int) -> String {
             days <= 0 ? "сьогодні" : "ще \(days) \(UkrainianPlural.form(days, one: "день", few: "дні", many: "днів"))"
         }
@@ -77,15 +75,6 @@ enum Strings {
     enum Settings {
         static let title = "Налаштування"
 
-        static let sessionSection = "Сесія"
-        static let autoPause = "Пауза після робочого часу"
-        static let autoPauseFooter = "Сесія автоматично зупиняється в кінці активних годин. Наступного дня прийде нагадування про запуск."
-
-        static let activeHoursSection = "Активні години"
-        static let activeHoursFooter = "Нагадування про перерви приходять лише в обрані дні та години."
-        static let from = "Початок"
-        static let to = "Кінець"
-
         static let eyeSection = "Перерва для очей (20·20·20)"
         static let walkSection = "Прогулянка"
         static let enabled = "Увімкнено"
@@ -94,7 +83,7 @@ enum Strings {
         static let duration = "Тривалість"
 
         static let activationSection = "Нагадування про запуск"
-        static let activationFooter = "Прийде в обрані дні, якщо сесію ще не запущено."
+        static let activationFooter = "Прийде в обрані дні й час, якщо сесію ще не запущено. Перерви працюють з моменту натискання «Почати» і до «Паузи», незалежно від дня й години."
         static let time = "Час"
 
         static let reconnectSection = "Перепідключення до MacBook"

@@ -38,60 +38,49 @@ public struct ReminderPlanner: Sendable {
 
     // MARK: - Breaks
 
-    /// Eye and walk breaks inside active windows while the session is active. Returns at most `limit` items.
+    /// Eye and walk breaks counted from session start while the session is active. Returns at most `limit` items.
     func breakReminders(settings: AppSettings, session: Session?, now: Date, limit: Int) -> [PlannedReminder] {
         guard let session, limit > 0 else { return [] }
-        if let endsAt = session.endsAt, endsAt <= now { return [] }
 
         let eyeInterval = settings.eyeBreak.isEnabled ? TimeInterval(max(1, settings.eyeBreak.intervalMinutes) * 60) : nil
         let walkInterval = settings.walkBreak.isEnabled ? TimeInterval(max(1, settings.walkBreak.intervalMinutes) * 60) : nil
         guard eyeInterval != nil || walkInterval != nil else { return [] }
-
         guard let horizonEnd = calendar.date(byAdding: .day, value: horizonDays, to: now) else { return [] }
-        let planEnd = min(session.endsAt ?? horizonEnd, horizonEnd)
 
+        let anchor = session.startedAt
+        var nextEye = eyeInterval.map { firstOccurrence(anchor: anchor, interval: $0, after: now) }
+        var nextWalk = walkInterval.map { firstOccurrence(anchor: anchor, interval: $0, after: now) }
+
+        // Merge both series in time order.
         var result: [PlannedReminder] = []
-        for window in settings.activeHours.windows(from: now, to: planEnd, calendar: calendar) {
-            // Intervals restart at the beginning of every window (or at session start, if later).
-            let anchor = max(window.start, session.startedAt)
-            let windowEnd = min(window.end, planEnd)
-            var day: [PlannedReminder] = []
+        while result.count < limit {
+            let candidates = [nextEye, nextWalk].compactMap { $0 }
+            guard let date = candidates.min(), date < horizonEnd else { break }
 
-            if let walkInterval {
-                day += occurrences(anchor: anchor, interval: walkInterval, until: windowEnd, after: now)
-                    .map { PlannedReminder(kind: .walkBreak, fireDate: $0) }
-            }
-            if let eyeInterval {
-                let walks = day.map(\.fireDate)
+            if let walk = nextWalk, let walkInterval, walk == date {
+                result.append(PlannedReminder(kind: .walkBreak, fireDate: walk))
+                nextWalk = walk.addingTimeInterval(walkInterval)
                 // A walk break also rests the eyes, so it replaces an eye break at the same moment.
-                day += occurrences(anchor: anchor, interval: eyeInterval, until: windowEnd, after: now)
-                    .filter { date in !walks.contains { abs($0.timeIntervalSince(date)) < 60 } }
-                    .map { PlannedReminder(kind: .eyeBreak, fireDate: $0) }
-            }
-
-            for reminder in day.sorted(by: { $0.fireDate < $1.fireDate }) {
-                result.append(reminder)
-                if result.count >= limit { return result }
+                if let eye = nextEye, let eyeInterval, abs(eye.timeIntervalSince(walk)) < 60 {
+                    nextEye = eye.addingTimeInterval(eyeInterval)
+                }
+            } else if let eye = nextEye, let eyeInterval {
+                result.append(PlannedReminder(kind: .eyeBreak, fireDate: eye))
+                nextEye = eye.addingTimeInterval(eyeInterval)
             }
         }
         return result
     }
 
-    /// `anchor + k * interval` for k >= 1, strictly after `now` and strictly before `until`.
-    func occurrences(anchor: Date, interval: TimeInterval, until: Date, after now: Date) -> [Date] {
+    /// The first `anchor + k * interval` (k >= 1) strictly after `now`.
+    func firstOccurrence(anchor: Date, interval: TimeInterval, after now: Date) -> Date {
         var step = 1.0
         if anchor < now {
             step = max(1, (now.timeIntervalSince(anchor) / interval).rounded(.up))
         }
         var date = anchor.addingTimeInterval(step * interval)
         if date <= now { date.addTimeInterval(interval) }
-
-        var result: [Date] = []
-        while date < until {
-            result.append(date)
-            date.addTimeInterval(interval)
-        }
-        return result
+        return date
     }
 
     // MARK: - Activation

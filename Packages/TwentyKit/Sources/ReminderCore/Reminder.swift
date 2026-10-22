@@ -30,28 +30,16 @@ public struct PlannedReminder: Hashable, Sendable, Identifiable {
     public var id: String { "\(kind.rawValue)-\(Int(fireDate.timeIntervalSince1970))" }
 }
 
-/// A running work session. Break reminders are planned only while a session is active.
+/// A running work session. Break reminders are planned from `startedAt` until the session is paused.
 public struct Session: Codable, Hashable, Sendable {
     public var startedAt: Date
-    /// `nil` means the session runs until paused manually.
-    public var endsAt: Date?
 
-    public init(startedAt: Date, endsAt: Date?) {
+    public init(startedAt: Date) {
         self.startedAt = startedAt
-        self.endsAt = endsAt
     }
 
     public func isActive(at date: Date) -> Bool {
-        date >= startedAt && (endsAt.map { date < $0 } ?? true)
-    }
-
-    /// Creates a session starting at `now`. With auto-pause it ends with the current (or next) active window.
-    public static func start(at now: Date, settings: AppSettings, calendar: Calendar) -> Session {
-        guard settings.autoPauseAfterActiveHours,
-              let window = settings.activeHours.currentOrNextWindow(from: now, calendar: calendar) else {
-            return Session(startedAt: now, endsAt: nil)
-        }
-        return Session(startedAt: now, endsAt: window.end)
+        date >= startedAt
     }
 }
 
