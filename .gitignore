@@ -15,3 +15,4 @@ Package.resolved
 
 # Local signing config (team ID, bundle prefix)
 Config/Local.xcconfig
+Config/Local.mk

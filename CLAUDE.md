@@ -25,6 +25,7 @@
 - Новий вид нагадування → `ReminderKind`, планування в `ReminderPlanner`, тексти й категорія в `NotificationScheduler`, `tint`/`symbol` у `Theme.swift`, тести.
 - Зміна логіки розкладу йде разом із тестами в `ReminderPlannerTests` (фіксований календар `Europe/Kyiv`, 2026-10-19 — понеділок).
 - Тема темна: кольори лише з `Theme`, контейнери через `Card`.
+- **Перерви не мають розкладу**: вони відлічуються від `Session.startedAt` і тривають до паузи. Дні й час налаштовуються лише для нагадування про запуск. Не додавай «робочих годин», які обмежують перерви, без явного запиту.
 
 ## Команди
 
@@ -32,13 +33,14 @@
 make test      # юніт-тести пакета (запускай після кожної зміни в TwentyKit)
 make project   # перегенерувати Twenty.xcodeproj після зміни project.yml або додавання файлів
 make build     # збірка для симулятора
+make device    # збірка, встановлення й запуск на підключеному iPhone (DEVICE у Config/Local.mk)
 ```
 
 - `Twenty.xcodeproj` генерується і **не комітиться**. Налаштування проєкту змінюй у `project.yml` / `Config/*.xcconfig`, а не в Xcode.
-- Особисті дані підпису — тільки в `Config/Local.xcconfig` (git-ignored).
+- Особисті дані підпису й назва пристрою — тільки в `Config/Local.xcconfig` і `Config/Local.mk` (обидва git-ignored).
 
 ## Процес
 
-- Перед комітом: `make test` і `make build` без помилок.
+- Перед комітом: `make test` і `make build` без помилок. Якщо телефон підключено, перевір на ньому через `make device`.
 - Комміти невеликі й логічні, повідомлення англійською в наказовому способі («Add walk break timer»).
 - Змінюючи поведінку, онови `docs/FEATURES.md`; змінюючи модулі чи потоки даних — `docs/ARCHITECTURE.md`; ідеї на майбутнє записуй у `docs/ROADMAP.md`.
