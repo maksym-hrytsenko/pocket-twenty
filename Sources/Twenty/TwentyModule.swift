@@ -7,7 +7,7 @@ public enum TwentyModule: HubModule {
         ModuleManifest(
             name: String(localized: "twenty.name", bundle: .module),
             summary: String(localized: "twenty.summary", bundle: .module),
-            icon: ModuleIcon(symbol: "eye", tint: .teal),
+            icon: ModuleIcon(image: "TwentyIcon", bundle: .module, symbol: "eye", tint: .teal),
             presentation: .fullScreen
         )
     }

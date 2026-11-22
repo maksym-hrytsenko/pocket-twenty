@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 import PocketKit
 import TwentyCore
 @testable import Twenty
@@ -59,5 +60,11 @@ import TwentyCore
         let plan = planner.plan(settings: settings, session: Session(startedAt: Date()), signing: nil, now: Date())
         #expect(plan.count <= TwentyModel.notificationBudget)
         #expect(!plan.contains { $0.kind == .reconnect })
+    }
+
+    @Test func iconImageLoadsFromModuleBundle() throws {
+        let icon = TwentyModule.manifest.icon
+        let name = try #require(icon.imageName)
+        #expect(UIImage(named: name, in: icon.imageBundle, compatibleWith: nil) != nil)
     }
 }
