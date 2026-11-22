@@ -1,0 +1,109 @@
+/* 20·20·20: Localizable (en). Keep keys identical in uk/ru/en. */
+
+"twenty.name" = "20·20·20";
+"twenty.summary" = "Eye breaks and walks";
+"twenty.exit" = "All apps";
+"twenty.cancel" = "Cancel";
+
+"twenty.tab.home" = "Home";
+"twenty.tab.stats" = "Stats";
+"twenty.tab.settings" = "Settings";
+
+"twenty.home.statusActive" = "Active";
+"twenty.home.statusPaused" = "Paused";
+"twenty.home.start" = "Start";
+"twenty.home.pause" = "Pause";
+"twenty.home.untilEyeBreak" = "until eye break";
+"twenty.home.untilWalkBreak" = "until walk";
+"twenty.home.pausedHint" = "Tap Start to get reminders";
+"twenty.home.noBreaksHint" = "All break reminders are off";
+"twenty.home.nextWalk" = "Walk";
+"twenty.home.today" = "Today";
+"twenty.home.doneOfTotal" = "/ %d done";
+"twenty.home.activeSince" = "since %@";
+"twenty.home.notificationsOff" = "Notifications are off";
+"twenty.home.notificationsOffHint" = "Without notification permission no reminders will arrive.";
+"twenty.home.openSettings" = "Open Settings";
+
+"twenty.break.eyeTitle" = "Look into the distance";
+"twenty.break.walkTitle" = "Take a walk";
+"twenty.break.finished" = "Done! Back to work";
+"twenty.break.eyeHint" = "Find something %d m away and look at it";
+"twenty.break.walkHint" = "Stand up and walk for %d %@";
+
+"twenty.action.done" = "Done";
+"twenty.action.skip" = "Skip";
+"twenty.action.start" = "Start session";
+
+"twenty.stats.streak" = "Streak";
+"twenty.stats.completion" = "Last 7 days";
+"twenty.stats.week" = "Last 7 days";
+"twenty.stats.recent" = "History";
+"twenty.stats.empty" = "Your break history will appear here. Answer notifications with Done or Skip.";
+"twenty.stats.clear" = "Clear history";
+"twenty.stats.clearConfirm" = "Delete all history?";
+"twenty.stats.axisDay" = "Day";
+"twenty.stats.axisCount" = "Count";
+"twenty.stats.axisOutcome" = "Outcome";
+
+"twenty.outcome.done" = "Done";
+"twenty.outcome.skipped" = "Skipped";
+"twenty.outcome.missed" = "No answer";
+
+"twenty.settings.eyeSection" = "Eye break (20·20·20)";
+"twenty.settings.walkSection" = "Walk";
+"twenty.settings.enabled" = "On";
+"twenty.settings.every" = "Every";
+"twenty.settings.distance" = "Distance";
+"twenty.settings.duration" = "Duration";
+"twenty.settings.activationSection" = "Start reminder";
+"twenty.settings.activationFooter" = "Arrives on the chosen days and time if no session is running. Breaks run from Start until Pause, regardless of day and hour.";
+"twenty.settings.time" = "Time";
+"twenty.settings.notificationsSection" = "Notifications";
+"twenty.settings.permission" = "Permission";
+"twenty.settings.permissionGranted" = "Granted";
+"twenty.settings.permissionDenied" = "Denied";
+"twenty.settings.permissionUnknown" = "Not asked";
+"twenty.settings.openSystemSettings" = "System Settings";
+"twenty.settings.test" = "Send test notification";
+"twenty.settings.testFooter" = "The notification arrives in 5 seconds. Close Pocket to see it on the lock screen.";
+"twenty.settings.pending" = "Scheduled notifications";
+"twenty.settings.resetSection" = "Reset";
+"twenty.settings.reset" = "Reset settings";
+"twenty.settings.resetConfirm" = "Restore all default settings?";
+
+"twenty.format.minutes" = "%d min";
+"twenty.format.seconds" = "%d s";
+"twenty.format.meters" = "%d m";
+
+"twenty.unit.minute.one" = "minute";
+"twenty.unit.minute.few" = "minutes";
+"twenty.unit.minute.many" = "minutes";
+"twenty.unit.day.one" = "day";
+"twenty.unit.day.few" = "days";
+"twenty.unit.day.many" = "days";
+
+"twenty.weekday.1" = "Su";
+"twenty.weekday.2" = "Mo";
+"twenty.weekday.3" = "Tu";
+"twenty.weekday.4" = "We";
+"twenty.weekday.5" = "Th";
+"twenty.weekday.6" = "Fr";
+"twenty.weekday.7" = "Sa";
+
+"twenty.kind.eyeBreak" = "Eye break";
+"twenty.kind.walkBreak" = "Walk";
+"twenty.kind.activation" = "Start";
+"twenty.kind.reconnect" = "Reconnect";
+"twenty.kind.resumeNeeded" = "Resume";
+
+"twenty.notification.eyeBreak.title" = "👀 Time to rest your eyes";
+"twenty.notification.eyeBreak.body" = "Look at something %d m away for %d s.";
+"twenty.notification.walkBreak.title" = "🚶 Time for a walk";
+"twenty.notification.walkBreak.body" = "Stand up and walk for %d %@. Stretch your back and neck.";
+"twenty.notification.activation.title" = "☀️ Start 20·20·20";
+"twenty.notification.activation.body" = "Start a work session to get break reminders.";
+"twenty.notification.reconnect.title" = "💻 Connect your iPhone to the Mac";
+"twenty.notification.reconnect.body" = "The build expires soon.";
+"twenty.notification.resumeNeeded.title" = "⏸ Reminders paused";
+"twenty.notification.resumeNeeded.body" = "Open 20·20·20 in Pocket to keep getting reminders.";

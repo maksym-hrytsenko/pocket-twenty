@@ -1,0 +1,109 @@
+/* 20·20·20: Localizable (ru). Keep keys identical in uk/ru/en. */
+
+"twenty.name" = "20·20·20";
+"twenty.summary" = "Перерывы для глаз и прогулки";
+"twenty.exit" = "К приложениям";
+"twenty.cancel" = "Отмена";
+
+"twenty.tab.home" = "Главная";
+"twenty.tab.stats" = "Статистика";
+"twenty.tab.settings" = "Настройки";
+
+"twenty.home.statusActive" = "Активно";
+"twenty.home.statusPaused" = "На паузе";
+"twenty.home.start" = "Начать";
+"twenty.home.pause" = "Пауза";
+"twenty.home.untilEyeBreak" = "до перерыва для глаз";
+"twenty.home.untilWalkBreak" = "до прогулки";
+"twenty.home.pausedHint" = "Нажми «Начать», чтобы получать напоминания";
+"twenty.home.noBreaksHint" = "Все напоминания о перерывах выключены";
+"twenty.home.nextWalk" = "Прогулка";
+"twenty.home.today" = "Сегодня";
+"twenty.home.doneOfTotal" = "/ %d выполнено";
+"twenty.home.activeSince" = "с %@";
+"twenty.home.notificationsOff" = "Уведомления выключены";
+"twenty.home.notificationsOffHint" = "Без разрешения на уведомления напоминания не придут.";
+"twenty.home.openSettings" = "Открыть настройки";
+
+"twenty.break.eyeTitle" = "Посмотри вдаль";
+"twenty.break.walkTitle" = "Пройдись";
+"twenty.break.finished" = "Готово! Можно возвращаться к работе";
+"twenty.break.eyeHint" = "Найди предмет на расстоянии %d м и смотри на него";
+"twenty.break.walkHint" = "Встань и походи %d %@";
+
+"twenty.action.done" = "Сделано";
+"twenty.action.skip" = "Пропустить";
+"twenty.action.start" = "Начать сессию";
+
+"twenty.stats.streak" = "Серия";
+"twenty.stats.completion" = "За 7 дней";
+"twenty.stats.week" = "Последние 7 дней";
+"twenty.stats.recent" = "История";
+"twenty.stats.empty" = "Здесь появится история перерывов. Отвечай на уведомления «Сделано» или «Пропустить».";
+"twenty.stats.clear" = "Очистить историю";
+"twenty.stats.clearConfirm" = "Удалить всю историю?";
+"twenty.stats.axisDay" = "День";
+"twenty.stats.axisCount" = "Количество";
+"twenty.stats.axisOutcome" = "Результат";
+
+"twenty.outcome.done" = "Выполнено";
+"twenty.outcome.skipped" = "Пропущено";
+"twenty.outcome.missed" = "Без ответа";
+
+"twenty.settings.eyeSection" = "Перерыв для глаз (20·20·20)";
+"twenty.settings.walkSection" = "Прогулка";
+"twenty.settings.enabled" = "Включено";
+"twenty.settings.every" = "Каждые";
+"twenty.settings.distance" = "Расстояние";
+"twenty.settings.duration" = "Длительность";
+"twenty.settings.activationSection" = "Напоминание о запуске";
+"twenty.settings.activationFooter" = "Придёт в выбранные дни и время, если сессия ещё не запущена. Перерывы работают с момента нажатия «Начать» и до «Паузы», независимо от дня и часа.";
+"twenty.settings.time" = "Время";
+"twenty.settings.notificationsSection" = "Уведомления";
+"twenty.settings.permission" = "Разрешение";
+"twenty.settings.permissionGranted" = "Дано";
+"twenty.settings.permissionDenied" = "Запрещено";
+"twenty.settings.permissionUnknown" = "Не запрошено";
+"twenty.settings.openSystemSettings" = "Системные настройки";
+"twenty.settings.test" = "Отправить тестовое уведомление";
+"twenty.settings.testFooter" = "Уведомление придёт через 5 секунд. Сверни Pocket, чтобы увидеть его на заблокированном экране.";
+"twenty.settings.pending" = "Запланировано уведомлений";
+"twenty.settings.resetSection" = "Сброс";
+"twenty.settings.reset" = "Сбросить настройки";
+"twenty.settings.resetConfirm" = "Вернуть все настройки по умолчанию?";
+
+"twenty.format.minutes" = "%d мин";
+"twenty.format.seconds" = "%d с";
+"twenty.format.meters" = "%d м";
+
+"twenty.unit.minute.one" = "минуту";
+"twenty.unit.minute.few" = "минуты";
+"twenty.unit.minute.many" = "минут";
+"twenty.unit.day.one" = "день";
+"twenty.unit.day.few" = "дня";
+"twenty.unit.day.many" = "дней";
+
+"twenty.weekday.1" = "Вс";
+"twenty.weekday.2" = "Пн";
+"twenty.weekday.3" = "Вт";
+"twenty.weekday.4" = "Ср";
+"twenty.weekday.5" = "Чт";
+"twenty.weekday.6" = "Пт";
+"twenty.weekday.7" = "Сб";
+
+"twenty.kind.eyeBreak" = "Перерыв для глаз";
+"twenty.kind.walkBreak" = "Прогулка";
+"twenty.kind.activation" = "Запуск";
+"twenty.kind.reconnect" = "Переподключение";
+"twenty.kind.resumeNeeded" = "Продолжение";
+
+"twenty.notification.eyeBreak.title" = "👀 Пора дать глазам отдохнуть";
+"twenty.notification.eyeBreak.body" = "Посмотри на что-нибудь в %d м в течение %d с.";
+"twenty.notification.walkBreak.title" = "🚶 Пора пройтись";
+"twenty.notification.walkBreak.body" = "Встань и пройдись %d %@. Разомни спину и шею.";
+"twenty.notification.activation.title" = "☀️ Запусти 20·20·20";
+"twenty.notification.activation.body" = "Начни рабочую сессию, чтобы получать напоминания о перерывах.";
+"twenty.notification.reconnect.title" = "💻 Подключи iPhone к Mac";
+"twenty.notification.reconnect.body" = "Срок действия сборки скоро закончится.";
+"twenty.notification.resumeNeeded.title" = "⏸ Напоминания приостановлены";
+"twenty.notification.resumeNeeded.body" = "Открой 20·20·20 в Pocket, чтобы и дальше получать напоминания.";

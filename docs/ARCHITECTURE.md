@@ -1,5 +1,7 @@
 # Архітектура
 
+> З листопада 2026 застосунок — модуль хабу [Pocket](https://github.com/maksym-hrytsenko/pocket): власного Xcode-проєкту, `AppDelegate` і фонового завдання більше немає. Їх замінили `TwentyModule.didLaunch`, `context.onRefresh`, `context.onNotificationTap` і `context.notifier` з pocket-kit. Нижче — історичний опис рішень, що лишилися чинними для логіки.
+
 ## Вибір платформи
 
 **Нативний iOS-застосунок на Swift + SwiftUI з локальними нотифікаціями (`UserNotifications`).**
@@ -25,9 +27,9 @@ twenty-twenty-twenty/
 ├── project.yml                  # XcodeGen-специфікація (джерело правди для .xcodeproj)
 ├── Config/                      # xcconfig: спільні + локальні (team, bundle prefix)
 ├── Packages/TwentyKit/          # Swift Package з логікою, тестується через `swift test`
-│   ├── Sources/ReminderCore/          # домен: моделі, налаштування, планувальник, статистика
-│   ├── Sources/ReminderStorage/       # збереження налаштувань, сесії, історії
-│   ├── Sources/ReminderNotifications/ # адаптер UserNotifications + тексти сповіщень
+│   ├── Sources/TwentyCore/          # домен: моделі, налаштування, планувальник, статистика
+│   ├── Sources/TwentyStorage/       # збереження налаштувань, сесії, історії
+│   ├── Sources/Twenty (NotificationScheduler)/ # адаптер UserNotifications + тексти сповіщень
 │   └── Tests/
 └── App/                         # iOS-таргет (SwiftUI)
     └── Sources/
@@ -42,13 +44,13 @@ twenty-twenty-twenty/
 Залежності спрямовані в один бік:
 
 ```
-App (UI, AppModel) ──► ReminderNotifications ──► ReminderCore
-                  └──► ReminderStorage ────────► ReminderCore
+App (UI, AppModel) ──► Twenty (NotificationScheduler) ──► TwentyCore
+                  └──► TwentyStorage ────────► TwentyCore
 ```
 
-`ReminderCore` залежить лише від `Foundation`, не має побічних ефектів і повністю покритий юніт-тестами.
+`TwentyCore` залежить лише від `Foundation`, не має побічних ефектів і повністю покритий юніт-тестами.
 
-### ReminderCore: логіка розкладу
+### TwentyCore: логіка розкладу
 
 | Тип | Відповідальність |
 |---|---|
@@ -60,12 +62,12 @@ App (UI, AppModel) ──► ReminderNotifications ──► ReminderCore
 | `HistoryEntry`, `HistoryStats` | Історія перерв та агрегації (по днях, серія, підсумок дня) |
 | `SigningInfo`, `ProvisioningProfile` | Термін дії збірки та парсинг `embedded.mobileprovision` |
 
-### ReminderStorage: збереження
+### TwentyStorage: збереження
 
 - `SettingsStore`: налаштування й сесія як JSON у `UserDefaults` (ключі `settings.v1`, `session.v1`).
 - `HistoryStore`: історія в `Application Support/history.json`, зберігається 90 днів. Запис для того самого нагадування (вид + час) замінюється, а не дублюється.
 
-### ReminderNotifications: нотифікації
+### Twenty (NotificationScheduler): нотифікації
 
 - `NotificationScheduler`: дозволи, категорії з діями («Зроблено», «Пропустити», «Почати сесію»), заміна всіх pending-запитів поточним планом, тестове сповіщення, читання доставлених сповіщень.
 - `NotificationTexts`: тексти сповіщень українською, з українською множиною.
@@ -113,5 +115,5 @@ iOS зберігає не більше 64 pending-нотифікацій. Пла
 
 ## Тестування
 
-- `make test`: юніт-тести `ReminderCore` і `ReminderStorage` (інтервали від старту, злиття прогулянок і перерв для очей, бюджет, активація, перепідключення, статистика, парсинг профілю, міграції налаштувань).
+- `make test`: юніт-тести `TwentyCore` і `TwentyStorage` (інтервали від старту, злиття прогулянок і перерв для очей, бюджет, активація, перепідключення, статистика, парсинг профілю, міграції налаштувань).
 - UI перевіряється вручну в симуляторі. Для перевірки доставки є кнопка «Надіслати тестове сповіщення».

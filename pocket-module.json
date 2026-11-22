@@ -1,0 +1,7 @@
+{
+  "id": "twenty",
+  "contract": 1,
+  "product": "Twenty",
+  "entry": "TwentyModule",
+  "permissions": ["notifications"]
+}

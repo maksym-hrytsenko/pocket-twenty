@@ -1,4 +1,0 @@
-// Copy to Config/Local.xcconfig and fill in your values.
-// Team ID: Xcode → Settings → Accounts → (your Apple ID) → Personal Team.
-BUNDLE_ID_PREFIX = com.yourname
-DEVELOPMENT_TEAM = XXXXXXXXXX
