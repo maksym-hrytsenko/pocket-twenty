@@ -3,5 +3,10 @@
   "contract": 1,
   "product": "Twenty",
   "entry": "TwentyModule",
-  "permissions": ["notifications"]
+  "permissions": [
+    "notifications"
+  ],
+  "icon": {
+    "image": "Sources/Twenty/Resources/Media.xcassets/TwentyIcon.imageset/TwentyIcon.png"
+  }
 }
