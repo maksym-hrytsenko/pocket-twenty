@@ -25,6 +25,8 @@ final class TwentyModel: ObservableObject {
     @Published private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
     /// Break opened from a notification tap; presented as a timer sheet.
     @Published var activeBreak: NotificationPayload?
+    /// Selected tab of the root screen; deep links switch it.
+    @Published var selectedTab: TwentyTab = .home
 
     let calendar: Calendar
     private let planner: ReminderPlanner
@@ -162,6 +164,11 @@ final class TwentyModel: ObservableObject {
         }
         // Every response gives the app a moment of runtime: use it to top up the notification buffer.
         await refresh()
+    }
+
+    /// Shows the screen a deep link names (see `TwentyRoute`).
+    func open(route: String) {
+        selectedTab = TwentyRoute.tab(for: route)
     }
 
     func sendTestNotification() async {

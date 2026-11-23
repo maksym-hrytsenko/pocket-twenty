@@ -20,6 +20,7 @@ public enum TwentyModule: HubModule {
         context.onNotificationTap { payload in
             Task { await model.handleNotificationResponse(payload) }
         }
+        context.onOpenRoute { route in model.open(route: route) }
         Task { await model.launch() }
     }
 

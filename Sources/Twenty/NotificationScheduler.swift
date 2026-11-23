@@ -99,9 +99,9 @@ final class NotificationScheduler {
                 title: NotificationTexts.title(for: reminder.kind),
                 body: NotificationTexts.body(for: reminder.kind, settings: settings),
                 trigger: .calendar(components, repeats: false),
+                route: TwentyRoute.route(for: reminder.kind),
                 userInfo: NotificationPayload.userInfo(for: reminder),
-                category: Self.category(for: reminder.kind),
-                thread: reminder.kind.rawValue
+                category: Self.category(for: reminder.kind)
             )
         }
     }
@@ -114,9 +114,9 @@ final class NotificationScheduler {
             title: NotificationTexts.title(for: kind),
             body: NotificationTexts.body(for: kind, settings: settings),
             trigger: .after(delay),
+            route: TwentyRoute.route(for: kind),
             userInfo: NotificationPayload.userInfo(for: reminder),
-            category: Self.category(for: kind),
-            thread: kind.rawValue
+            category: Self.category(for: kind)
         )
     }
 

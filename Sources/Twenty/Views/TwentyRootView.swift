@@ -6,13 +6,16 @@ struct TwentyRootView: View {
     let onExit: () -> Void
 
     var body: some View {
-        TabView {
+        TabView(selection: $model.selectedTab) {
             HomeView()
                 .tabItem { Label(Strings.Tab.home, systemImage: "timer") }
+                .tag(TwentyTab.home)
             HistoryView()
                 .tabItem { Label(Strings.Tab.stats, systemImage: "chart.bar.fill") }
+                .tag(TwentyTab.stats)
             SettingsView()
                 .tabItem { Label(Strings.Tab.settings, systemImage: "slider.horizontal.3") }
+                .tag(TwentyTab.settings)
         }
         .tint(Theme.eye)
         .sheet(item: $model.activeBreak) { payload in

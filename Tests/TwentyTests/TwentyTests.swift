@@ -47,6 +47,25 @@ import TwentyCore
         #expect(NotificationPayload(userInfo: ["kind": "nope"]) == nil)
     }
 
+    @Test func notificationsCarryDeepLinkRoutes() {
+        #expect(TwentyRoute.route(for: .eyeBreak) == "break")
+        #expect(TwentyRoute.route(for: .walkBreak) == "break")
+        #expect(TwentyRoute.route(for: .activation) == "home")
+        #expect(TwentyRoute.tab(for: "break") == .home)
+        #expect(TwentyRoute.tab(for: "history") == .stats)
+        #expect(TwentyRoute.tab(for: "settings") == .settings)
+        #expect(TwentyRoute.tab(for: "") == .home)
+        #expect(TwentyRoute.tab(for: "unknown/route") == .home)
+    }
+
+    @MainActor @Test func openingARouteSelectsItsTab() {
+        let model = TwentyModel(context: .preview(moduleID: "twenty-route-test"))
+        model.open(route: "settings")
+        #expect(model.selectedTab == .settings)
+        model.open(route: "break")
+        #expect(model.selectedTab == .home)
+    }
+
     @Test func breaksAndActivationHaveActionCategories() {
         #expect(NotificationScheduler.category(for: .eyeBreak) == NotificationIDs.Category.breakReminder)
         #expect(NotificationScheduler.category(for: .activation) == NotificationIDs.Category.activation)
