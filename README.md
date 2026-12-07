@@ -1,38 +1,35 @@
 # 20·20·20
 
-Застосунок для [Pocket](https://github.com/maksym-hrytsenko/pocket), мого особистого iPhone-хабу. Нагадує про перерви під час роботи:
+Break reminders for work at a screen, based on the 20-20-20 rule. A module of the [Pocket](https://github.com/maksym-hrytsenko/pocket) iOS hub.
 
-- 👀 **кожні 20 хвилин** — подивитися вдалину на 20 метрів протягом 20 секунд (правило 20-20-20);
-- 🚶 **кожні 2 години** — встати й пройтися кілька хвилин;
-- ☀️ **в обрані дні й час** — запустити сесію, якщо ти про неї забув.
+[Українська версія](README.uk.md)
 
-Нагадування про перерви працюють **з моменту натискання «Почати» і до «Паузи»**, у будь-який день і будь-яку годину. Інтервали, відстань і тривалість налаштовуються. На сповіщення можна відповісти кнопками «Зроблено» / «Пропустити», не відкриваючи застосунок; відповіді потрапляють у статистику.
+## Features
 
-Окремо не встановлюється: хаб підтягує цей репозиторій і вбудовує його через контракт `HubModule`. Нагадування про перепідпис збірки тепер робить сам Pocket.
+- **Every 20 minutes:** look into the distance for 20 seconds.
+- **Every 2 hours:** stand up and walk for a few minutes.
+- **On chosen days:** a reminder to start a session.
+- Intervals, distance and duration are adjustable.
+- "Done" and "Skip" buttons in the notification record the answer in the statistics without opening the app.
 
-## Структура
+## How it works
 
-| Шлях | Що там |
-| --- | --- |
-| `pocket-module.json` | Ідентифікатор `twenty`, Swift-модуль `Twenty`, точка входу `TwentyModule`, дозвіл `notifications` |
-| `Sources/TwentyCore` | Логіка без системних фреймворків: налаштування, планувальник ковзного вікна сповіщень, статистика |
-| `Sources/TwentyStorage` | Налаштування й сесія (`context.defaults`), історія (`history.json` у теці модуля) |
-| `Sources/Twenty` | Точка входу, модель, екрани, сповіщення через `context.notifier`, тексти uk / ru / en |
-| `Tests/*` | Тести (`make test`, iOS Simulator) |
+iOS allows 64 pending notifications per app, and the whole hub shares them. The module uses at most 40 and schedules them in a sliding window. The window is refilled when the hub launches, becomes active or gets a background refresh.
 
-## Як модуль живе в хабі
+| Path | Contents |
+|---|---|
+| `Sources/TwentyCore` | Settings, notification scheduler and statistics, without system frameworks |
+| `Sources/TwentyStorage` | Settings, session and history |
+| `Sources/Twenty` | Entry point, screens, notifications, texts in three languages |
 
-- `TwentyModule.didLaunch` створює модель під час кожного запуску Pocket (і фонового теж), реєструє категорії сповіщень і доплановує їх. Тому нагадування не закінчуються, навіть якщо модуль давно не відкривали.
-- `context.onRefresh` — хаб викликає його, коли Pocket стає активним, і під час фонового оновлення iOS.
-- `context.onNotificationTap` — тап по сповіщенню відкриває таймер перерви; кнопки «Зроблено» / «Пропустити» записують результат у фоні.
-- `context.onOpenRoute` — сповіщення несуть маршрут (`break`, `home`; також доступні `history`, `settings`, див. `TwentyRoute`), і тап відкриває потрібну вкладку. Назву «20·20·20», іконку й групування сповіщень додає хаб.
-- Бюджет сповіщень — 40 із 64 спільних на весь хаб (`TwentyModel.notificationBudget`).
+## Run it
 
-## Розробка
+Requires [`pocket-kit`](https://github.com/maksym-hrytsenko/pocket-kit) in `../pocket-kit`.
 
-1. Тримай [`pocket-kit`](https://github.com/maksym-hrytsenko/pocket-kit) поруч: `../pocket-kit`.
-2. Тести: `make test` (iOS Simulator; інший симулятор: `make test SIM="iPhone 16"`).
-3. На телефоні: у теці хабу `make local`.
-4. Готове — коміт і `git push`; щотижневий `make weekly` у хабі забере версію з `main`.
+```bash
+make test      # iOS Simulator
+```
 
-Детальніше: [docs/FEATURES.md](docs/FEATURES.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+To run it on an iPhone, use `make local` in the Pocket folder.
+
+Documentation (in Ukrainian): [features](docs/FEATURES.md), [architecture](docs/ARCHITECTURE.md).
